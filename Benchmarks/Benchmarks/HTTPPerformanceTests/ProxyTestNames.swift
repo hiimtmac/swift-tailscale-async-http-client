@@ -1,0 +1,1 @@
+../ClientIntegrationTests/ProxyTestNames.swift

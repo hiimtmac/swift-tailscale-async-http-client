@@ -1,0 +1,69 @@
+// swift-tools-version: 6.4
+// swift-format-ignore-file
+
+import PackageDescription
+
+// Platforms whose Swift runtime ships with the OS. Their package floor is 26, so
+// Apple 27 standard-library APIs come from the Compatibility substitutes.
+let applePlatforms: [Platform] = [.macOS, .macCatalyst, .iOS, .tvOS, .watchOS, .visionOS]
+
+// APPLE_26_SUBSTITUTES selects Apple 26-compatible spellings where native Swift 6.4
+// code needs Apple 27; other platforms compile the native code unchanged.
+let languageSettings: [SwiftSetting] = [
+	.strictMemorySafety(),
+	.enableExperimentalFeature("Lifetimes"),
+	.enableUpcomingFeature("ExistentialAny"),
+	.enableUpcomingFeature("InternalImportsByDefault"),
+	.enableUpcomingFeature("MemberImportVisibility"),
+	.enableUpcomingFeature("ImmutableWeakCaptures"),
+	.enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+	.enableUpcomingFeature("InferIsolatedConformances"),
+	.define("APPLE_26_SUBSTITUTES", .when(platforms: applePlatforms)),
+]
+
+let package = Package(
+	name: "swift-tailscale-async-http-client",
+	platforms: [
+		.macOS(.v26),
+		.iOS(.v26),
+		.tvOS(.v26),
+		.watchOS(.v26),
+		.visionOS(.v26),
+	],
+	products: [
+		.library(name: "TailscaleAsyncHTTPClient", targets: ["TailscaleAsyncHTTPClient"])
+	],
+	dependencies: [
+		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", branch: "main"),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git", branch: "main"),
+		.package(url: "https://github.com/apple/swift-docc-plugin.git", from: "1.4.3"),
+		.package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.10.0"),
+		.package(url: "https://github.com/swift-server/async-http-client.git", from: "1.37.0"),
+		.package(url: "https://github.com/apple/swift-nio.git", from: "2.105.0"),
+	],
+	targets: [
+		.target(
+			name: "TailscaleAsyncHTTPClient",
+			dependencies: [
+				.product(name: "AsyncHTTPClient", package: "async-http-client"),
+				.product(name: "NIOCore", package: "swift-nio"),
+				.product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
+				.product(name: "TailscaleProxy", package: "swift-tailscale"),
+				.product(name: "TailscaleServiceLifecycle", package: "swift-tailscale-service-lifecycle"),
+			],
+			swiftSettings: languageSettings
+		),
+		.testTarget(
+			name: "TailscaleAsyncHTTPClientTests",
+			dependencies: [
+				.target(name: "TailscaleAsyncHTTPClient"),
+				.product(name: "Tailscale", package: "swift-tailscale"),
+				.product(name: "TailscaleHTTPS", package: "swift-tailscale"),
+				.product(name: "TailscaleNIO", package: "swift-tailscale"),
+				.product(name: "TailscaleProxy", package: "swift-tailscale"),
+			],
+			swiftSettings: languageSettings
+		),
+	],
+	swiftLanguageModes: [.v6]
+)
