@@ -8,6 +8,8 @@ public import ServiceLifecycle
 /// Owns shutdown of an ordinary HTTPClient supplied by the application.
 /// Use the original client for requests. Register this service after the proxy
 /// and before request services; it never owns a node, proxy or shared event loops.
+/// Do not pass `HTTPClient.shared`, which refuses shutdown; a separately created
+/// client may still use the shared event loops.
 public struct HTTPClientService: Service {
 	private let lifetime: ClientLifetime
 

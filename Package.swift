@@ -68,9 +68,11 @@ let package = Package(
 			dependencies: [
 				.target(name: "TailscaleAsyncHTTPClient"),
 				.product(name: "Tailscale", package: "swift-tailscale"),
-				.product(name: "TailscaleHTTPS", package: "swift-tailscale"),
-				.product(name: "TailscaleNIO", package: "swift-tailscale"),
 				.product(name: "TailscaleProxy", package: "swift-tailscale"),
+				.product(name: "AsyncHTTPClient", package: "async-http-client"),
+				.product(name: "NIOCore", package: "swift-nio"),
+				.product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
+				.product(name: "TailscaleServiceLifecycle", package: "swift-tailscale-service-lifecycle"),
 			],
 			swiftSettings: languageSettings
 		),
