@@ -35,20 +35,21 @@ struct ClientTests {
 				#expect(request.head.authority == "localhost:9043")
 				return "stage17-fixture"
 			}
-			let handler = try HTTPConnectionHandler(
+			let endpoint = try await SocketEndpoint(address: node.ipv4Address(), port: 9043)
+			let server = TailnetApplication(
+				at: endpoint,
 				responder: router.buildResponder(),
 				transportSecurity: mode == "http" ? .plaintext : .custom(serverTLS)
 			)
-			let endpoint = try await SocketEndpoint(address: node.ipv4Address(), port: 9043)
-			try await node.withTCPListener(at: endpoint) { listener in
-				let acceptor = listener.acceptor
-				async let server: Void = acceptor.withConnection { stream in
-					do {
-						try await handler.handle(stream: stream, on: loops.next())
-					} catch {
-						if trusted { throw error }
-					}
+			try await withThrowingTaskGroup(of: Void.self) { group in
+				defer { group.cancelAll() }
+				let (ready, signal) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingOldest(1))
+				group.addTask {
+					defer { signal.finish() }
+					try await server.run(node: node, on: loops) { _ in signal.yield(()) }
 				}
+				var readiness = ready.makeAsyncIterator()
+				_ = try #require(await readiness.next())
 				var tls = TLSConfiguration.makeClientConfiguration()
 				if mode != "untrusted" {
 					let ca = try NIOSSLCertificate(bytes: Array(TLSFixtures.ca.utf8), format: .pem)
@@ -58,8 +59,8 @@ struct ClientTests {
 					tlsConfiguration: tls,
 					proxy: .tailscale(proxy, at: address)
 				)
-				// Rejection tests exercise one TLS handshake. The single-connection
-				// fixture cannot serve AHC's default background establishment retries.
+				// Rejection tests exercise one TLS handshake, without AHC's default
+				// background establishment retries.
 				if !trusted { configuration.connectionPool.retryConnectionEstablishment = false }
 				let client = HTTPClient(eventLoopGroupProvider: .shared(loops), configuration: configuration)
 				do {
@@ -88,7 +89,8 @@ struct ClientTests {
 					)
 				}
 				try await client.shutdown()
-				try await server
+				group.cancelAll()
+				try await group.waitForAll()
 			}
 		}
 	}

@@ -32,9 +32,9 @@
 				try await node.installProxyTestNames()
 				let router = Router(context: PeerRequestContext.self)
 				router.get("/probe") { _, _ in "native Apple route" }
-				let server = try await HTTPServer(
+				let server = try await TailnetApplication(
 					at: .init(address: node.ipv4Address(), port: 9044),
-					handler: .init(responder: router.buildResponder())
+					responder: router.buildResponder()
 				)
 				try await withThrowingTaskGroup(of: Void.self) { group in
 					defer { group.cancelAll() }
@@ -68,15 +68,13 @@
 				let key = try NIOSSLPrivateKey(bytes: Array(TLSFixtures.privateKey.utf8), format: .pem)
 				let router = Router(context: PeerRequestContext.self)
 				router.get("/") { _, _ in "must not arrive" }
-				let server = try await HTTPServer(
+				let server = try await TailnetApplication(
 					at: .init(address: node.ipv4Address(), port: 9048),
-					handler: .init(
-						responder: router.buildResponder(),
-						transportSecurity: .custom(
-							.makeServerConfiguration(
-								certificateChain: [.certificate(certificate)],
-								privateKey: .privateKey(key)
-							)
+					responder: router.buildResponder(),
+					transportSecurity: .custom(
+						.makeServerConfiguration(
+							certificateChain: [.certificate(certificate)],
+							privateKey: .privateKey(key)
 						)
 					)
 				)
@@ -122,9 +120,9 @@
 					return "released"
 				}
 				router.get("/probe") { _, _ in "still running" }
-				let server = try await HTTPServer(
+				let server = try await TailnetApplication(
 					at: .init(address: node.ipv4Address(), port: 9045),
-					handler: .init(responder: router.buildResponder())
+					responder: router.buildResponder()
 				)
 				try await withThrowingTaskGroup(of: Void.self) { servers in
 					defer { servers.cancelAll() }

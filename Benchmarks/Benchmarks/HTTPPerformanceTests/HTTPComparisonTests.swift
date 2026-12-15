@@ -123,9 +123,9 @@ struct HTTPComparisonTests {
 		} else {
 			try await ProxyFixture.withProxy(protocol: .httpConnect) { node, proxy, address, loops in
 				try await node.installProxyTestNames()
-				let server = try await HTTPServer(
+				let server = try await TailnetApplication(
 					at: .init(address: node.ipv4Address(), port: 9047),
-					handler: .init(responder: responder)
+					responder: responder
 				)
 				try await withThrowingTaskGroup(of: Void.self) { services in
 					defer { services.cancelAll() }

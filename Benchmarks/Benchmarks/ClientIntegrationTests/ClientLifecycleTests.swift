@@ -19,9 +19,9 @@ struct ClientLifecycleTests {
 			try await node.installProxyTestNames()
 			let router = Router(context: PeerRequestContext.self)
 			router.get("/peer") { _, context in "\(context.remoteAddress?.port ?? 0)" }
-			let server = try await HTTPServer(
+			let server = try await TailnetApplication(
 				at: .init(address: node.ipv4Address(), port: 9045),
-				handler: .init(responder: router.buildResponder())
+				responder: router.buildResponder()
 			)
 			try await withThrowingTaskGroup(of: Void.self) { group in
 				defer { group.cancelAll() }
@@ -70,9 +70,9 @@ struct ClientLifecycleTests {
 				return "released"
 			}
 			router.get("/probe") { _, _ in "still running" }
-			let server = try await HTTPServer(
+			let server = try await TailnetApplication(
 				at: .init(address: node.ipv4Address(), port: 9045),
-				handler: .init(responder: router.buildResponder())
+				responder: router.buildResponder()
 			)
 			try await withThrowingTaskGroup(of: Void.self) { servers in
 				defer { servers.cancelAll() }

@@ -63,9 +63,9 @@ struct HTTPPerformanceTests {
 					}
 				)
 			}
-			let server = try await HTTPServer(
+			let server = try await TailnetApplication(
 				at: .init(address: node.ipv4Address(), port: 9046),
-				handler: .init(responder: router.buildResponder())
+				responder: router.buildResponder()
 			)
 			try await withThrowingTaskGroup(of: Void.self) { servers in
 				defer { servers.cancelAll() }

@@ -23,9 +23,9 @@
 				try await node.installProxyTestNames()
 				let router = Router(context: PeerRequestContext.self)
 				router.get("/probe") { _, _ in "native WebKit route" }
-				let server = try await HTTPServer(
+				let server = try await TailnetApplication(
 					at: .init(address: node.ipv4Address(), port: 9044),
-					handler: .init(responder: router.buildResponder())
+					responder: router.buildResponder()
 				)
 				try await withThrowingTaskGroup(of: Void.self) { group in
 					defer { group.cancelAll() }

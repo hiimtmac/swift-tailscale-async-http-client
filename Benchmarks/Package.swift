@@ -69,9 +69,11 @@ let package = Package(
 			dependencies: [
 				.target(name: "TailscaleAsyncHTTPClient"),
 				.product(name: "Tailscale", package: "swift-tailscale"),
-				.product(name: "TailscaleHTTPS", package: "swift-tailscale"),
-				.product(name: "TailscaleNIO", package: "swift-tailscale"),
 				.product(name: "TailscaleProxy", package: "swift-tailscale"),
+				.product(name: "AsyncHTTPClient", package: "async-http-client"),
+				.product(name: "NIOCore", package: "swift-nio"),
+				.product(name: "ServiceLifecycle", package: "swift-service-lifecycle"),
+				.product(name: "TailscaleServiceLifecycle", package: "swift-tailscale-service-lifecycle"),
 			],
 			swiftSettings: languageSettings
 		),
@@ -97,7 +99,12 @@ package.dependencies = package.dependencies.map { dependency in
 }
 package.dependencies += [.package(url: "https://github.com/ordo-one/benchmark.git", exact: "1.39.1")]
 package.dependencies += [
-	.package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.29.0", traits: []),
+	// hummingbird#959 (custom `ServerChildChannel.server`) is on main but not yet tagged.
+	.package(
+		url: "https://github.com/hummingbird-project/hummingbird.git",
+		revision: "3be50d9eb03d2e26baca360c30c768fe561daefa",
+		traits: []
+	),
 	.package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.6"),
 ]
 package.targets += [

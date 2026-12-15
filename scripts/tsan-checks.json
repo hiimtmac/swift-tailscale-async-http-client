@@ -70,7 +70,7 @@
       ["TailscaleProxy", "HTTPConnectHandler.swift.o", true],
       ["AsyncHTTPClient", "HTTPClient.swift.o", true],
       ["TailscaleAsyncHTTPClient", "Proxy+Tailscale.swift.o", true],
-      ["TailscaleHummingbird", "HTTPConnectionHandler.swift.o", true],
+      ["TailscaleHummingbird", "TailnetHTTPServer.swift.o", true],
       ["TailscaleNIO", "TCPChannelBridge.swift.o", true],
       ["HTTPPerformanceTests", "HTTPPerformanceTests.swift.o", true],
       ["HTTPPerformanceTests", "HTTPComparisonTests.swift.o", true],
