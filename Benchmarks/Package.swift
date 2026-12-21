@@ -97,7 +97,7 @@ package.dependencies = package.dependencies.map { dependency in
 	default: return dependency
 	}
 }
-package.dependencies += [.package(url: "https://github.com/ordo-one/benchmark.git", exact: "1.39.1")]
+package.dependencies += [.package(url: "https://github.com/ordo-one/benchmark.git", exact: "1.44.0")]
 package.dependencies += [
 	// hummingbird#959 (custom `ServerChildChannel.server`) is on main but not yet tagged.
 	.package(

@@ -4,7 +4,7 @@ This standalone example package measures ordinary AHC HTTP requests through the 
 
 This is a local userspace fixture. It does not measure real WireGuard, NAT or DERP costs, isolate proxy overhead from the rest of the stack, or establish Rust/Go parity. The core node's throughput over real WireGuard paths is summarized in the core [performance notes](../../swift-tailscale/docs/PERFORMANCE.md). Timing includes payload checks.
 
-The production adapter target has no benchmark dependency. This example selects the reviewed Benchmark 1.39.1 framework independently of the separate `Benchmarks/` component package. From this package's root, run one build or test at a time (`--jobs N` limits build memory):
+The production adapter target has no benchmark dependency. This example selects the reviewed Benchmark 1.44.0 framework independently of the separate `Benchmarks/` component package. From this package's root, run one build or test at a time (`--jobs N` limits build memory):
 
 ```sh
 SWIFT_TAILSCALE_AHC_VALIDATE=1 swift test \
