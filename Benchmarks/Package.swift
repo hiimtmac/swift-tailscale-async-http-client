@@ -99,10 +99,9 @@ package.dependencies = package.dependencies.map { dependency in
 }
 package.dependencies += [.package(url: "https://github.com/ordo-one/benchmark.git", exact: "1.44.0")]
 package.dependencies += [
-	// hummingbird#959 (custom `ServerChildChannel.server`) is on main but not yet tagged.
 	.package(
 		url: "https://github.com/hummingbird-project/hummingbird.git",
-		revision: "3be50d9eb03d2e26baca360c30c768fe561daefa",
+		from: "2.30.0",
 		traits: []
 	),
 	.package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.6"),
