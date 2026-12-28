@@ -22,16 +22,6 @@ let languageSettings: [SwiftSetting] = [
 	.define("APPLE_26_SUBSTITUTES", .when(platforms: applePlatforms)),
 ]
 
-// Sibling swift-tailscale packages resolve from GitHub. The monorepo sets
-// TAILSCALE_LOCAL_DEPS to build their working copies instead.
-extension Package.Dependency {
-	static func sibling(_ name: String) -> Package.Dependency {
-		Context.environment["TAILSCALE_LOCAL_DEPS"] == nil
-			? .package(url: "https://github.com/hiimtmac/\(name).git", branch: "main")
-			: .package(path: "../\(name)")
-	}
-}
-
 let package = Package(
 	name: "swift-tailscale-async-http-client",
 	platforms: [
@@ -45,8 +35,8 @@ let package = Package(
 		.library(name: "TailscaleAsyncHTTPClient", targets: ["TailscaleAsyncHTTPClient"])
 	],
 	dependencies: [
-		.sibling("swift-tailscale"),
-		.sibling("swift-tailscale-service-lifecycle"),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", .upToNextMinor(from: "0.1.0")),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git", .upToNextMinor(from: "0.1.0")),
 		.package(url: "https://github.com/apple/swift-docc-plugin.git", from: "1.4.3"),
 		.package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.10.0"),
 		.package(url: "https://github.com/swift-server/async-http-client.git", from: "1.37.0"),
@@ -84,26 +74,10 @@ let package = Package(
 
 package.name += "-benchmarks"
 
-// Added before the rebase below, so its local path is rebased too.
-package.dependencies += [.sibling("swift-tailscale-hummingbird")]
-
-// Local dependency paths in the exact copied manifest are relative to its owner.
-// Rebase only filesystem dependencies for this nested development package.
-package.dependencies = package.dependencies.map { dependency in
-	switch dependency.kind {
-	case .fileSystem(let name, let path):
-		if let name { return .package(name: name, path: "../" + path) }
-		return .package(path: "../" + path)
-	default: return dependency
-	}
-}
+package.dependencies += [.package(url: "https://github.com/hiimtmac/swift-tailscale-hummingbird.git", .upToNextMinor(from: "0.1.0"))]
 package.dependencies += [.package(url: "https://github.com/ordo-one/benchmark.git", exact: "1.44.0")]
 package.dependencies += [
-	.package(
-		url: "https://github.com/hummingbird-project/hummingbird.git",
-		from: "2.30.0",
-		traits: []
-	),
+	.package(url: "https://github.com/hummingbird-project/hummingbird.git", from: "2.30.0", traits: []),
 	.package(url: "https://github.com/apple/swift-nio-ssl.git", from: "2.37.6"),
 ]
 package.targets += [
@@ -147,3 +121,18 @@ package.targets += [
 		swiftSettings: languageSettings
 	),
 ]
+
+// Local development only: build these packages from neighboring checkouts.
+if Context.environment["TAILSCALE_LOCAL_DEPS"] != nil {
+	let localPaths = [
+		"https://github.com/hiimtmac/swift-tailscale.git": "../../swift-tailscale",
+		"https://github.com/hiimtmac/swift-tailscale-hummingbird.git": "../../swift-tailscale-hummingbird",
+		"https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git": "../../swift-tailscale-service-lifecycle",
+	]
+	package.dependencies = package.dependencies.map { dependency in
+		guard case .sourceControl(_, let url, _) = dependency.kind, let path = localPaths[url] else {
+			return dependency
+		}
+		return .package(path: path)
+	}
+}

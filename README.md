@@ -5,6 +5,12 @@
 
 Route ordinary AsyncHTTPClient requests through a node’s authenticated CONNECT proxy. [Getting started](Sources/TailscaleAsyncHTTPClient/TailscaleAsyncHTTPClient.docc/AsyncHTTPClientGettingStarted.md).
 
+## Add the dependency
+
+```swift
+.package(url: "https://github.com/hiimtmac/swift-tailscale-async-http-client.git", .upToNextMinor(from: "0.1.0")),
+```
+
 ## At a glance
 
 AsyncHTTPClient's README request, sent to a tailnet peer instead of the internet. The request and response code stay as they are; the client gets a proxy configuration that routes through an embedded node. Set `TS_AUTHKEY` to an [auth key](https://login.tailscale.com/admin/settings/keys) and run it. The URL is the Hummingbird or Vapor adapter's `hello` example.

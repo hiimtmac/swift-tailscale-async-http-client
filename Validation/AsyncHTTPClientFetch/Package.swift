@@ -1,16 +1,7 @@
 // swift-tools-version: 6.4
+// swift-format-ignore-file
 
 import PackageDescription
-
-// Sibling swift-tailscale packages resolve from GitHub. The monorepo sets
-// TAILSCALE_LOCAL_DEPS to build their working copies instead.
-extension Package.Dependency {
-	static func sibling(_ name: String) -> Package.Dependency {
-		Context.environment["TAILSCALE_LOCAL_DEPS"] == nil
-			? .package(url: "https://github.com/hiimtmac/\(name).git", branch: "main")
-			: .package(path: "../../../\(name)")
-	}
-}
 
 let settings: [SwiftSetting] = [
 	.strictMemorySafety(),
@@ -29,11 +20,11 @@ let package = Package(
 	products: [.executable(name: "fetch", targets: ["Fetch"])],
 	dependencies: [
 		.package(path: "../.."),
-		.sibling("swift-tailscale-service-lifecycle"),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git", .upToNextMinor(from: "0.1.0")),
 		.package(url: "https://github.com/apple/swift-log.git", exact: "1.18.0"),
 		.package(url: "https://github.com/swift-server/swift-service-lifecycle.git", exact: "2.13.0"),
 		.package(url: "https://github.com/apple/swift-argument-parser.git", exact: "1.8.2"),
-		.sibling("swift-tailscale"),
+		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", .upToNextMinor(from: "0.1.0")),
 		.package(url: "https://github.com/swift-server/async-http-client.git", exact: "1.37.0"),
 		.package(url: "https://github.com/apple/swift-nio.git", exact: "2.106.1"),
 		.package(url: "https://github.com/apple/swift-nio-ssl.git", exact: "2.39.1"),
@@ -84,3 +75,18 @@ let package = Package(
 	],
 	swiftLanguageModes: [.v6]
 )
+
+// Local development only: build these packages from neighboring checkouts.
+if Context.environment["TAILSCALE_LOCAL_DEPS"] != nil {
+	let localPaths = [
+		"https://github.com/hiimtmac/swift-tailscale.git": "../../../swift-tailscale",
+		"https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git":
+			"../../../swift-tailscale-service-lifecycle",
+	]
+	package.dependencies = package.dependencies.map { dependency in
+		guard case .sourceControl(_, let url, _) = dependency.kind, let path = localPaths[url] else {
+			return dependency
+		}
+		return .package(path: path)
+	}
+}
