@@ -38,9 +38,9 @@ let package = Package(
 		.package(url: "https://github.com/hiimtmac/swift-tailscale.git", .upToNextMinor(from: "0.1.0")),
 		.package(url: "https://github.com/hiimtmac/swift-tailscale-service-lifecycle.git", .upToNextMinor(from: "0.1.0")),
 		.package(url: "https://github.com/apple/swift-docc-plugin.git", from: "1.4.3"),
+		.package(url: "https://github.com/apple/swift-nio.git", from: "2.106.0"),
 		.package(url: "https://github.com/swift-server/swift-service-lifecycle.git", from: "2.10.0"),
 		.package(url: "https://github.com/swift-server/async-http-client.git", from: "1.37.0"),
-		.package(url: "https://github.com/apple/swift-nio.git", from: "2.106.0"),
 	],
 	targets: [
 		.target(
